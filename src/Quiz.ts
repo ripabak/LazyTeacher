@@ -1,9 +1,9 @@
-import { IQuestion } from './interfaces/IQuestion';
+import { IQuestion } from './interfaces';
 
 export class Quiz {
   name: string;
   description: string;
-  questions: IQuestion[] = [];
+  questions: IQuestion[];
 
   constructor(name: string = "", description: string = "", questions: IQuestion[] = []) {
 	this.name = name;
@@ -11,15 +11,26 @@ export class Quiz {
 	this.questions = questions;
   }
 
-  generateFromDocument(): void {}
-  generateFromPrompt(prompt: string): void {}
-
   addQuestion(question: IQuestion): void {
 	this.questions.push(question);
   }
+
   displayAll(): void {
-	console.log(`Quiz: ${this.name}\nDescription: ${this.description}`);
-	console.log('Questions:\n');
-	this.questions.forEach((question) => question.display());
+	console.log(`Quiz: ${this.name}\nDescription: ${this.description}\nQuestions_total: ${this.questions.length}\n`);
+	let i = 1;
+	this.questions.forEach((question) => { 
+	  console.log('=============');
+	  console.log(`Question no ${i++}`);
+	  question.display();
+	});
+  }
+
+  evaluateAll(): void {
+	let totalScore = 0;
+	this.questions.forEach((question) => {
+	  question.evaluate();
+	  totalScore += question.score;
+	});
+	console.log(`Total Score: ${totalScore}`);
   }
 }

@@ -1,7 +1,12 @@
 export interface IQuestion {
+  type: string;
   question: string;
   correct_answer: any;
-  type: string;
+  answer: any;
+  criteria: string;
+  score: number;
+  reason: string;
   display(): void;
-  checkAnswer(answer: any): boolean;
+  evaluate(): void;
 }
+
