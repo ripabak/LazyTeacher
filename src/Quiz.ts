@@ -29,7 +29,7 @@ export class Quiz {
 	let totalScore = 0;
 	this.questions.forEach((question) => {
 	  question.evaluate();
-	  totalScore += question.score;
+	  totalScore += question.score? question.score : 0;
 	});
 	console.log(`Total Score: ${totalScore}`);
   }

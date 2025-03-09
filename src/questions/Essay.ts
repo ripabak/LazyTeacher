@@ -4,19 +4,16 @@ export class Essay implements IQuestion {
   question: string;
   correct_answer: string;
   type: string;
-  answer: string;
-  criteria: string;
-  score: number;
-  reason: string;
+  // Di bawah ini adalah nilai yang diisi ketika evaluate()
+  answer?: string;
+  criteria?: string;
+  score?: number;
+  reason?: string;
 
-  constructor(question: string, correct_answer: string, answer: string, criteria: string, score: number,reason: string) {
+  constructor(question: string, correct_answer: string) {
 	this.question = question;
 	this.correct_answer = correct_answer;
 	this.type = 'essay';
-	this.answer = answer;
-	this.criteria = criteria;
-	this.score = score;
-	this.reason = reason;
   }
 
   display(): void {
