@@ -1,25 +1,26 @@
 import { EssayList, MultipleChoiceList, ShortAnswerList } from '../schemaTypes';
 
+type GenerationOptions = {
+  system_prompt? : string;
+  user_prompt? : string;
+  document_path? : string;
+  docuement_query? : string;
+  total_questions? : number;
+}
+
+// total_questions akan meng-kalkulasi nilai dari max-info, max-outline, chunk_size, dan chunk_overlap, dsb agar dinamis.
+
 class QuestionGenerator {
-  essay_system_prompt: string;
-  multiple_choice_system_prompt: string;
-  short_answer_system_prompt: string;
 
-  constructor(essay_system_prompt: string, multiple_choice_system_prompt: string, short_answer_system_prompt: string) {
-	this.essay_system_prompt = essay_system_prompt;
-	this.multiple_choice_system_prompt = multiple_choice_system_prompt;
-	this.short_answer_system_prompt = short_answer_system_prompt;
-  }
-
-  async generateEssay(): Promise<EssayList> {
+  async generateEssay(options: GenerationOptions): Promise<EssayList> {
 	return { question_answer_list: [] };
   }
 
-  async generateMultipleChoice(): Promise<MultipleChoiceList> {
+  async generateMultipleChoice(options: GenerationOptions): Promise<MultipleChoiceList> {
 	return { multiple_choice_list: [] };
   }
 
-  async generateShortAnswer(): Promise<ShortAnswerList> {
+  async generateShortAnswer(options: GenerationOptions): Promise<ShortAnswerList> {
 	return { question_answer_list: [] };
   }
 }

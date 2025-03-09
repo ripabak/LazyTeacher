@@ -1,23 +1,33 @@
 import { InformationList, OutlineList } from "../schemaTypes";
 
+type GenerationInformationOptions = {
+  system_prompt?: string;
+  chunks?: string[];
+  max_info?: number;
+}
+
+type GenerationOutlineOptions = {
+  system_prompt?: string;
+  max_outline?: number;
+}
+
+type SplitTextOptions = {
+  text?: string;
+  chunk_size?: number;
+  chunk_overlap?: number;
+}
+
 class QuestionGeneratorUtils {
-  information_system_prompt: string;
-  outline_system_prompt: string;
 
-  constructor(information_system_prompt: string, outline_system_prompt: string) {
-	this.information_system_prompt = information_system_prompt;
-	this.outline_system_prompt = outline_system_prompt;
-  }
-
-  async generateInformation(): Promise<InformationList> {
+  async generateInformation(options: GenerationInformationOptions): Promise<InformationList> {
 	return { information_list: [] };
   }
 
-  async generateOutline(): Promise<OutlineList> {
+  async generateOutline(options: GenerationOutlineOptions): Promise<OutlineList> {
 	return { outline_list: [] };
   };
 
-  async splitText(): Promise<string[]> {
+  async splitText(options: SplitTextOptions): Promise<string[]> {
 	return [];
   };
 
