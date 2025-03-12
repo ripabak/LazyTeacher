@@ -10,7 +10,7 @@ type GenerationOptions = {
 
 // total_questions akan meng-kalkulasi nilai dari max-info, max-outline, chunk_size, dan chunk_overlap, dsb agar dinamis.
 
-class QuestionGenerator {
+export class QuestionGenerator {
 
   async generateEssay(options: GenerationOptions): Promise<EssayList> {
 	return { question_answer_list: [] };
@@ -23,4 +23,5 @@ class QuestionGenerator {
   async generateShortAnswer(options: GenerationOptions): Promise<ShortAnswerList> {
 	return { question_answer_list: [] };
   }
+
 }
