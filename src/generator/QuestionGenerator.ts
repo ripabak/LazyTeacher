@@ -1,8 +1,16 @@
-import { EssayList, MultipleChoiceList, ShortAnswerList } from '../schemaTypes';
+import { QuestionGeneratorUtils } from '.'
 
-type GenerationOptions = {
-  system_prompt? : string;
+
+type QuestonType = "essay" | "multiple_choice" | "short_answer";
+
+type generateFromPromptOptions = {
+  question_type? : QuestonType;
   user_prompt? : string;
+  total_questions? : number;
+}
+
+type generateFromDocumentOptions = {
+  question_type? : QuestonType;
   document_path? : string;
   docuement_query? : string;
   total_questions? : number;
@@ -12,16 +20,8 @@ type GenerationOptions = {
 
 export class QuestionGenerator {
 
-  async generateEssay(options: GenerationOptions): Promise<EssayList> {
-	return { question_answer_list: [] };
-  }
+  generateFromPrompt(options: generateFromPromptOptions) {}
 
-  async generateMultipleChoice(options: GenerationOptions): Promise<MultipleChoiceList> {
-	return { multiple_choice_list: [] };
-  }
-
-  async generateShortAnswer(options: GenerationOptions): Promise<ShortAnswerList> {
-	return { question_answer_list: [] };
-  }
+  generateFromDocument(options: generateFromDocumentOptions) {}
 
 }
