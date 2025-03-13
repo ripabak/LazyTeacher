@@ -1,17 +1,17 @@
-import { InformationList, OutlineList } from "../schemaTypes";
+import { InformationList, OutlineList, EssayList, MultipleChoiceList, ShortAnswerList } from "../schemaTypes";
 import { llm } from "../config";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { information_list, outline_list } from "../schemas";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 
 
-type extractInformationOptions = {
+type ExtractInformationOptions = {
   system_prompt?: string;
   chunk: string;
   max_info: number;
 }
 
-type generateInformationOptions = {
+type GenerateInformationOptions = {
   system_prompt?: string;
   outline: string;
   max_info: number;
@@ -29,9 +29,15 @@ type SplitTextOptions = {
   chunk_overlap?: number;
 }
 
+type GenerateQuestionOptions = {
+  system_prompt? : string;
+  information? : string;
+  max_question? : number;
+}
+
 export class QuestionGeneratorUtils {
 
-  async extractInformation(options: extractInformationOptions): Promise<InformationList> {
+  async extractInformation(options: ExtractInformationOptions): Promise<InformationList> {
 
 	const defaultSystemPrompt = `Extract ${options.max_info} information such as main topic, terminology, key facts, causal relationship if exist from this chunk of document`
 
@@ -52,7 +58,7 @@ export class QuestionGeneratorUtils {
 	return parsedResponse;
   }
 
-  async generateInformation(options: generateInformationOptions): Promise<InformationList> {
+  async generateInformation(options: GenerateInformationOptions): Promise<InformationList> {
 
 	const defaultSystemPrompt = `generate ${options.max_info} information such as main topic, terminology, key facts, causal relationship from this outline`
 
@@ -106,6 +112,17 @@ export class QuestionGeneratorUtils {
 	return texts;
   };
 
+  async generateEssay(options: GenerateQuestionOptions): Promise<EssayList> {
+	return { question_answer_list: [] };
+  }
+
+  async generateMultipleChoice(options: GenerateQuestionOptions): Promise<MultipleChoiceList> {
+	return { multiple_choice_list: [] };
+  }
+
+  async generateShortAnswer(options: GenerateQuestionOptions): Promise<ShortAnswerList> {
+	return { question_answer_list: [] };
+  }
 
   loadPdf(path: string): void {};
 }
