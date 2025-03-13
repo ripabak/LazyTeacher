@@ -5,9 +5,15 @@ import { information_list, outline_list } from "../schemas";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 
 
-type GenerationInformationOptions = {
+type extractInformationOptions = {
   system_prompt?: string;
   chunk: string;
+  max_info: number;
+}
+
+type generateInformationOptions = {
+  system_prompt?: string;
+  outline: string;
   max_info: number;
 }
 
@@ -25,7 +31,7 @@ type SplitTextOptions = {
 
 export class QuestionGeneratorUtils {
 
-  async generateInformation(options: GenerationInformationOptions): Promise<InformationList> {
+  async extractInformation(options: extractInformationOptions): Promise<InformationList> {
 
 	const defaultSystemPrompt = `Extract ${options.max_info} information such as main topic, terminology, key facts, causal relationship if exist from this chunk of document`
 
@@ -36,6 +42,27 @@ export class QuestionGeneratorUtils {
 
 	const formattedChatPrompt = await promptTemplate.formatMessages({
 	  chunk: options.chunk,
+	});
+
+	const runLLM = llm.withStructuredOutput(information_list);
+	const response = await runLLM.invoke(formattedChatPrompt);
+
+	const parsedResponse = information_list.parse(response);
+
+	return parsedResponse;
+  }
+
+  async generateInformation(options: generateInformationOptions): Promise<InformationList> {
+
+	const defaultSystemPrompt = `generate ${options.max_info} information such as main topic, terminology, key facts, causal relationship from this outline`
+
+	const promptTemplate = ChatPromptTemplate.fromMessages([
+	  ["system", options.system_prompt || defaultSystemPrompt],
+	  ["user", "\n\n outline : {chunk}"],
+	]);
+
+	const formattedChatPrompt = await promptTemplate.formatMessages({
+	  chunk: options.outline,
 	});
 
 	const runLLM = llm.withStructuredOutput(information_list);
