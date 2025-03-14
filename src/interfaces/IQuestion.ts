@@ -11,3 +11,11 @@ export interface IQuestion {
   evaluate(): void;
 }
 
+export interface IQuestionAnswer extends IQuestion {
+  correct_answer: string;
+};
+
+export interface IMultipleChoice extends IQuestion {
+  correct_answer: number;
+  choices: string[];
+}

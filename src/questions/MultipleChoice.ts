@@ -1,15 +1,13 @@
-import { IQuestion } from '../interfaces';
+import { IMultipleChoice, IMultiChoiceEvaluation } from '../interfaces';
 
-export class MultipleChoice implements IQuestion {
+export class MultipleChoice implements IMultipleChoice, IMultiChoiceEvaluation {
   question: string;
   correct_answer: number;
   type: string;
   choices: string[];
   // Di bawah ini adalah nilai yang diisi ketika evaluate()
   answer?: number;
-  criteria?: string;
   score?: number;
-  reason?: string;
 
   constructor(question: string, choices: string[], correct_answer: number) {
 	this.question = question;

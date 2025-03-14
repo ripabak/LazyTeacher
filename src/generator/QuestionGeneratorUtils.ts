@@ -25,14 +25,14 @@ type GenerationOutlineOptions = {
 
 type SplitTextOptions = {
   text: string;
-  chunk_size?: number;
-  chunk_overlap?: number;
+  chunk_size: number;
+  chunk_overlap: number;
 }
 
 type GenerateQuestionOptions = {
   system_prompt? : string;
-  information? : string;
-  max_question? : number;
+  information : string;
+  max_question : number;
 }
 
 export class QuestionGeneratorUtils {

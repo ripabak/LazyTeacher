@@ -1,6 +1,6 @@
-import { IQuestion } from '../interfaces';
+import { IQuestionAnswer, IQuestionAnswerEvaluation } from '../interfaces';
 
-export class ShortAnswer implements IQuestion {
+export class ShortAnswer implements IQuestionAnswer, IQuestionAnswerEvaluation {
   question: string;
   correct_answer: string;
   type: string;

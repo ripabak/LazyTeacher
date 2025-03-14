@@ -1,5 +1,5 @@
 import { expect, test, describe, it } from 'vitest'
-import { QuestionGeneratorUtils } from '../src/generator';
+import { QuestionGeneratorUtils } from '../../src/generator';
 
 const questionGeneratorUtils = new QuestionGeneratorUtils();
 
@@ -67,3 +67,37 @@ describe("splitText function", () => {
     });
   });
 });
+const max_question = 2;
+
+test(`generate essay from information "${chunk}"`, async () => {
+  expect(await questionGeneratorUtils.generateEssay(
+	{ 
+	  information: chunk,
+	  max_question: max_question
+	}).then((generateEssay) => {	
+	  console.dir(generateEssay);
+	  return generateEssay.question_answer_list.length
+	})).toBe(2);
+}, 10000);
+
+test(`generate multiple choice from information "${chunk}"`, async () => {
+	expect(await questionGeneratorUtils.generateMultipleChoice(
+	{ 
+	  information: chunk,
+	  max_question: max_question
+	}).then((generateMultipleChoice) => {	
+	  console.dir(generateMultipleChoice);
+	  return generateMultipleChoice.multiple_choice_list.length
+	})).toBe(2);
+}, 10000);
+
+test(`generate short answer from information "${chunk}"`, async () => {
+	expect(await questionGeneratorUtils.generateShortAnswer(
+	{ 
+	  information: chunk,
+	  max_question: max_question
+	}).then((generateShortAnswer) => {	
+	  console.dir(generateShortAnswer);
+	  return generateShortAnswer.question_answer_list.length
+	})).toBe(2);
+}, 10000);
