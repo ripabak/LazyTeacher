@@ -2,6 +2,8 @@ import { QuestionGeneratorUtils } from '.'
 import { IMultipleChoice, IQuestionAnswer } from '../interfaces';
 import { Essay, MultipleChoice, ShortAnswer } from '../questions';
 import { EssayList, MultipleChoiceList, ShortAnswerList } from '../schemaTypes';
+import { embeddings_model } from '../config';
+import { MemoryVectorStore } from "langchain/vectorstores/memory";
 
 
 type QuestonType = "essay" | "multiple_choice" | "short_answer";
@@ -9,44 +11,56 @@ type QuestonType = "essay" | "multiple_choice" | "short_answer";
 type generateFromPromptOptions = {
   question_type : QuestonType;
   user_prompt : string;
-  total_questions? : number;
+  total_questions : number;
 }
 
 type generateFromDocumentOptions = {
-  question_type? : QuestonType;
-  document_path? : string;
-  docuement_query? : string;
-  total_questions? : number;
+  question_type : QuestonType;
+  document_text : string;
+  document_query? : string;
+  chunk_size: number,
+  chunk_overlap: number
+  total_questions : number;
+  top_query?: number
 }
 
-// total_questions akan meng-kalkulasi nilai dari max-info, max-outline, chunk_size, dan chunk_overlap, dsb agar dinamis.
 
 export class QuestionGenerator {
   utils = new QuestionGeneratorUtils();
 
   async generateFromPrompt(options: generateFromPromptOptions): Promise<Array<IQuestionAnswer | IMultipleChoice>> {
 	const all_questions: Array<IQuestionAnswer | IMultipleChoice> = [];
+	const params = this.utils.calculateTotalQuestionsFromPrompt(options.total_questions);
+	console.log(params);
 	
 	const outlines = await this.utils.generateOutline({
 	  user_prompt: options.user_prompt,
-	  max_outline: 2
+	  max_outline: params.max_outline
 	}).then(res => res.outline_list);
 
 	console.log(`Generated ${outlines.length} outlines`);
 
 	for (const outline of outlines) {
+	  // break if all_questions length is greater than total_questions
+	  if (all_questions.length >= options.total_questions) {
+		break
+	  }
 	  const informations = await this.utils.generateInformation({
 		outline: outline.outline,
-		max_info: 2
+		max_info: params.max_info
 	  }).then(res => res.information_list);
 
 	  console.log(`Generated ${informations.length} informations`);
 
 	  for (const information of informations) {	  
+		// break if all_questions length is greater than total_questions
+		if (all_questions.length >= options.total_questions) {
+		  break
+		}
 		if (options.question_type === "multiple_choice") {
 		  const questions = await this.utils.generateMultipleChoice({
 			information: information.information,
-			max_question: 2
+			max_question: params.max_question
 		  });
 
 		  console.log(`Generated ${questions.multiple_choice_list.length} multiple choice questions`);
@@ -56,7 +70,7 @@ export class QuestionGenerator {
 		} else if (options.question_type === "short_answer") {
 		  const questions = await this.utils.generateShortAnswer({
 			information: information.information,
-			max_question: 2
+			max_question: params.max_question
 		  });
 
 		  console.log(`Generated ${questions.question_answer_list.length} short answer questions`);
@@ -66,7 +80,7 @@ export class QuestionGenerator {
 		} else if (options.question_type === "essay") {
 		  const questions = await this.utils.generateEssay({
 			information: information.information,
-			max_question: 2
+			max_question: params.max_question
 		  });
 
 		  console.log(`Generated ${questions.question_answer_list.length} essay questions`);
@@ -79,10 +93,81 @@ export class QuestionGenerator {
 	  }
 	}
 
+	console.dir(all_questions);
 	return all_questions;
   }
 
-  generateFromDocument(options: generateFromDocumentOptions) {}
+  async generateFromDocument(options: generateFromDocumentOptions): Promise<Array<IQuestionAnswer | IMultipleChoice>> {	
+	const all_questions: Array<IQuestionAnswer | IMultipleChoice> = [];
+
+	// splitText
+	let chunks = await this.utils.splitText({
+	  text: options.document_text,
+	  chunk_size: options.chunk_size,
+	  chunk_overlap: options.chunk_overlap
+	})
+
+	console.log("Chunks Before: ", chunks);
+	// embeddings search
+	if (options.document_query) {
+	  const vectorStore = await MemoryVectorStore.fromTexts(
+		chunks,
+		Array.from({ length: chunks.length }, (_, i) => ({ id: i + 1 })),	// convert to id dict
+		embeddings_model
+	  );
+
+	  const results = await vectorStore.similaritySearch(options.document_query, options.top_query);
+	  chunks = results.map(doc => doc.pageContent?.toString() ?? "");	// convert to string[]
+
+	}	
+	console.log("Total chunks: ", chunks.length, "Top query: ", options.top_query);
+	console.log("Chunks After: ", chunks);
+
+	const params = this.utils.calculateTotalQuestionsFromDocument(options.total_questions, chunks.length);
+	// generateQuestion
+	for (const information of chunks) {	  
+	  // break if all_questions length is greater than total_questions
+	  if (all_questions.length >= options.total_questions) {
+		break
+	  }
+	  if (options.question_type === "multiple_choice") {
+		const questions = await this.utils.generateMultipleChoice({
+		  information: information,
+		  max_question: params.max_question
+		});
+
+		console.log(`Generated ${questions.multiple_choice_list.length} multiple choice questions`);
+
+		all_questions.push(...this.convertedMultipleChoice(questions));
+
+	  } else if (options.question_type === "short_answer") {
+		const questions = await this.utils.generateShortAnswer({
+		  information: information,
+		  max_question: params.max_question
+		});
+
+		console.log(`Generated ${questions.question_answer_list.length} short answer questions`);
+
+		all_questions.push(...this.convertedQuestionAnswer(questions, options.question_type));
+
+	  } else if (options.question_type === "essay") {
+		const questions = await this.utils.generateEssay({
+		  information: information,
+		  max_question: params.max_question
+		});
+
+		console.log(`Generated ${questions.question_answer_list.length} essay questions`);
+
+		all_questions.push(...this.convertedQuestionAnswer(questions, options.question_type));
+
+	  } else {
+		throw new Error("Invalid question_type");
+	  }
+	}
+	
+	console.dir(all_questions);
+	return all_questions;
+  }
 
   convertedMultipleChoice(questions: MultipleChoiceList): Array<IMultipleChoice> {
 	const questions_list: Array<MultipleChoice> = [];

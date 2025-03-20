@@ -1,15 +1,9 @@
 import { InformationList, OutlineList, EssayList, MultipleChoiceList, ShortAnswerList } from "../schemaTypes";
 import { llm } from "../config";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
-import { information_list, outline_list } from "../schemas";
+import { essay_list, information_list, multiple_choice_list, outline_list, short_answer_list } from "../schemas";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 
-
-type ExtractInformationOptions = {
-  system_prompt?: string;
-  chunk: string;
-  max_info: number;
-}
 
 type GenerateInformationOptions = {
   system_prompt?: string;
@@ -35,32 +29,21 @@ type GenerateQuestionOptions = {
   max_question : number;
 }
 
+type calculateTotalQuestionsFromPromptOptions = {
+	max_info : number;
+	max_outline : number;
+	max_question : number;
+}
+
+type calculateTotalQuestionsFromDocumentOptions = {
+	max_question : number;
+}
+
 export class QuestionGeneratorUtils {
-
-  async extractInformation(options: ExtractInformationOptions): Promise<InformationList> {
-
-	const defaultSystemPrompt = `Extract ${options.max_info} information such as main topic, terminology, key facts, causal relationship if exist from this chunk of document`
-
-	const promptTemplate = ChatPromptTemplate.fromMessages([
-	  ["system", options.system_prompt || defaultSystemPrompt],
-	  ["user", "\n\n chunk : {chunk}"],
-	]);
-
-	const formattedChatPrompt = await promptTemplate.formatMessages({
-	  chunk: options.chunk,
-	});
-
-	const runLLM = llm.withStructuredOutput(information_list);
-	const response = await runLLM.invoke(formattedChatPrompt);
-
-	const parsedResponse = information_list.parse(response);
-
-	return parsedResponse;
-  }
 
   async generateInformation(options: GenerateInformationOptions): Promise<InformationList> {
 
-	const defaultSystemPrompt = `generate ${options.max_info} information such as main topic, terminology, key facts, causal relationship from this outline`
+	const defaultSystemPrompt = `generate ${options.max_info} content from this outline in a paragraph`
 
 	const promptTemplate = ChatPromptTemplate.fromMessages([
 	  ["system", options.system_prompt || defaultSystemPrompt],
@@ -113,15 +96,115 @@ export class QuestionGeneratorUtils {
   };
 
   async generateEssay(options: GenerateQuestionOptions): Promise<EssayList> {
-	return { question_answer_list: [] };
+	const defaultSystemPrompt = `Generate ${Math.floor(options.max_question)} essay question from this information`
+
+	const promptTemplate = ChatPromptTemplate.fromMessages([
+	  ["system", options.system_prompt || defaultSystemPrompt],
+	  ["user", "\n\n information : {information}"],
+	]);
+
+	const formattedChatPrompt = await promptTemplate.formatMessages({
+	  information: options.information,
+	});
+
+	const runLLM = llm.withStructuredOutput(essay_list);
+	const response = await runLLM.invoke(formattedChatPrompt);
+
+	const parsedResponse = essay_list.parse(response);
+
+	return parsedResponse;
   }
 
   async generateMultipleChoice(options: GenerateQuestionOptions): Promise<MultipleChoiceList> {
-	return { multiple_choice_list: [] };
+	const defaultSystemPrompt = `Generate ${Math.floor(options.max_question)} multiple choice question from this information`
+
+	const promptTemplate = ChatPromptTemplate.fromMessages([
+	  ["system", options.system_prompt || defaultSystemPrompt],
+	  ["user", "\n\n information : {information}"],
+	]);
+
+	const formattedChatPrompt = await promptTemplate.formatMessages({
+	  information: options.information,
+	});
+
+	const runLLM = llm.withStructuredOutput(multiple_choice_list);
+	const response = await runLLM.invoke(formattedChatPrompt);
+
+	const parsedResponse = multiple_choice_list.parse(response);
+
+	return parsedResponse;
   }
 
   async generateShortAnswer(options: GenerateQuestionOptions): Promise<ShortAnswerList> {
-	return { question_answer_list: [] };
+	const defaultSystemPrompt = `Generate ${Math.floor(options.max_question)} short answer question from this information`
+
+	const promptTemplate = ChatPromptTemplate.fromMessages([
+	  ["system", options.system_prompt || defaultSystemPrompt],
+	  ["user", "\n\n information : {information}"],
+	]);
+
+	const formattedChatPrompt = await promptTemplate.formatMessages({
+	  information: options.information,
+	});
+
+	const runLLM = llm.withStructuredOutput(short_answer_list);
+	const response = await runLLM.invoke(formattedChatPrompt);
+
+	const parsedResponse = short_answer_list.parse(response);
+
+	return parsedResponse;
+  }
+
+  calculateTotalQuestionsFromPrompt(total_questions: number, order: 'outline-info-question' | 'question-outline-info' | 'info-outline-question' = 'outline-info-question'): calculateTotalQuestionsFromPromptOptions {
+	let best_factors = [1, 1, total_questions];
+
+	for (let i = 1; i <= Math.cbrt(total_questions); i++) {
+	  if (total_questions % i !== 0) continue;
+	  for (let j = i; j <= Math.sqrt(total_questions / i); j++) {
+		if ((total_questions / i) % j !== 0) continue;
+
+		const k = total_questions / (i * j);
+		let factors: number[];
+
+		switch (order) {
+		  case 'outline-info-question':
+			factors = [i, j, k].sort((a, b) => a - b);
+		  break;
+		  case 'question-outline-info':
+			factors = [i, j, k].sort((a, b) => b - a);
+		  break;
+		  case 'info-outline-question':
+			factors = [i, k, j].sort((a, b) => a - b);
+		  break;
+		}
+
+		if (
+		  Math.abs(factors[0] - factors[1]) + Math.abs(factors[1] - factors[2]) <
+		Math.abs(best_factors[0] - best_factors[1]) + Math.abs(best_factors[1] - best_factors[2])
+		) {
+		  best_factors = factors;
+		}
+	  }
+	}
+
+	return {
+	  max_outline: best_factors[0],
+	  max_info: best_factors[1],
+	  max_question: best_factors[2]
+	};
+  }
+
+  calculateTotalQuestionsFromDocument(total_questions: number, chunk_total: number): calculateTotalQuestionsFromDocumentOptions {
+	const ratio = total_questions / chunk_total;
+	if (ratio < 1) {
+	  return {
+		max_question: 1
+	  };
+	}
+
+	return {
+	  max_question: ratio
+	};
   }
 
   loadPdf(path: string): void {};

@@ -3,7 +3,7 @@ import { QuestionGeneratorUtils } from '../../src/generator';
 
 const questionGeneratorUtils = new QuestionGeneratorUtils();
 
-const max_info = 2;
+let max_info = 2;
 const outline = "AI Agent for replacing human";
 test(`generate ${max_info} information from outline "${outline}"`, async () => {
   expect(await questionGeneratorUtils.generateInformation({ outline: outline, max_info: max_info }).then((generateInformation) => {	
@@ -13,12 +13,6 @@ test(`generate ${max_info} information from outline "${outline}"`, async () => {
 }, 10000);
 
 const chunk = "An AI agent is a software program designed to interact with its environment, collect data, and use that data to perform tasks autonomously to achieve specific goals set by humans. These agents can make rational decisions based on their perceptions and data to produce optimal performance and results";
-test(`extract ${max_info} information from chunk "${chunk}"`, async () => {
-  expect(await questionGeneratorUtils.extractInformation({ chunk: chunk, max_info: max_info }).then((extractInformation) => {	
-	console.dir(extractInformation);
-	return extractInformation.information_list.length
-  })).toBe(max_info);
-}, 10000);
 
 const user_prompt = "Brainrot Tiktok";
 const max_outline = 2;
@@ -100,4 +94,27 @@ test(`generate short answer from information "${chunk}"`, async () => {
 	  console.dir(generateShortAnswer);
 	  return generateShortAnswer.question_answer_list.length
 	})).toBe(2);
+}, 10000);
+
+test(`Calculate Total Questions From Document`, async () => {
+  const chunk_total = 4;
+  // total_questions must higher than chunk_total
+  const total_questions = 7;
+  const result = questionGeneratorUtils.calculateTotalQuestionsFromDocument(total_questions, chunk_total);
+
+  console.log(result);
+
+  const total = result.max_question * chunk_total;
+  console.log(total);
+  expect(total).toEqual(total_questions);
+}, 1000);
+
+test(`Calculate Total Questions From Prompt`, async () => {
+	const total_questions = 100;
+	const result = questionGeneratorUtils.calculateTotalQuestionsFromPrompt(total_questions);
+
+	console.log(result);
+
+	const total = result.max_outline * result.max_info * result.max_question;
+	expect(total).toEqual(total_questions);
 }, 10000);

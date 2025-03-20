@@ -5,7 +5,7 @@ const information = z.object({
 });
 
 const essay =  z.object({
-  question: z.string().describe(" Essay Question extracted from the chunk"),
+  question: z.string().describe("Essay Question extracted from the chunk"),
   correct_answer: z.string().describe("Correct Answer extracted from the chunk"),
 });
 
