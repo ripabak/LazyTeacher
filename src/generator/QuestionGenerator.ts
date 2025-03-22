@@ -1,7 +1,7 @@
 import { QuestionGeneratorUtils } from '.'
-import { IMultipleChoice, IQuestionAnswer } from '../interfaces';
+import { IMultipleChoice, IQuestionAnswer, IQuestion } from '../interfaces';
 import { Essay, MultipleChoice, ShortAnswer } from '../questions';
-import { EssayList, MultipleChoiceList, ShortAnswerList } from '../schemaTypes';
+import { EssayList, MultipleChoiceList, ShortAnswerList } from '../schema/schemaTypes';
 import { embeddings_model } from '../config';
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
 
@@ -28,7 +28,7 @@ type generateFromDocumentOptions = {
 export class QuestionGenerator {
   utils = new QuestionGeneratorUtils();
 
-  async generateFromPrompt(options: generateFromPromptOptions): Promise<Array<IQuestionAnswer | IMultipleChoice>> {
+  async generateFromPrompt(options: generateFromPromptOptions): Promise<Array<IQuestion>> {
 	const all_questions: Array<IQuestionAnswer | IMultipleChoice> = [];
 	const params = this.utils.calculateTotalQuestionsFromPrompt(options.total_questions);
 	console.log(params);
@@ -97,8 +97,8 @@ export class QuestionGenerator {
 	return all_questions;
   }
 
-  async generateFromDocument(options: generateFromDocumentOptions): Promise<Array<IQuestionAnswer | IMultipleChoice>> {	
-	const all_questions: Array<IQuestionAnswer | IMultipleChoice> = [];
+  async generateFromDocument(options: generateFromDocumentOptions): Promise<Array<IQuestion>> {	
+	const all_questions: Array<IQuestion> = [];
 
 	// splitText
 	let chunks = await this.utils.splitText({

@@ -24,7 +24,7 @@ const outline = z.object({
   outline: z.string(),
 });
 
-export const short_answer_evaluation = z.object({
+export const question_answer_evaluation = z.object({
   score: z.number().describe("Score of the answer"),
   reason: z.string().describe("Reason for the score"),
 });

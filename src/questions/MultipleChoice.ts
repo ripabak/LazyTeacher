@@ -1,11 +1,10 @@
-import { IMultipleChoice, IMultiChoiceEvaluation } from '../interfaces';
+import { IMultiChoiceEvaluation, IMultipleChoice } from '../interfaces';
 
 export class MultipleChoice implements IMultipleChoice, IMultiChoiceEvaluation {
   question: string;
   correct_answer: number;
   type: string;
   choices: string[];
-  // Di bawah ini adalah nilai yang diisi ketika evaluate()
   answer?: number;
   score?: number;
 
@@ -20,5 +19,4 @@ export class MultipleChoice implements IMultipleChoice, IMultiChoiceEvaluation {
 	console.log(`Type: ${this.type}\nQuestion: ${this.question}\nChoices: ${this.choices.join(', ')} \nCorrect Answer: ${this.correct_answer}`);
   }
 
-  evaluate(): void {}
 }
