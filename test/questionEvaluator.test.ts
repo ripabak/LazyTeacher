@@ -1,5 +1,5 @@
 import { expect, test, describe, it } from 'vitest'
-import { QuestionEvaluator } from '../src/QuestionEvaluator';
+import { QuestionEvaluator } from '../src/evaluator/QuestionEvaluator';
 import * as fs from "fs";
 import { Essay, MultipleChoice, ShortAnswer } from '../src/questions';
 

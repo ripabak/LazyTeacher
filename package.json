@@ -20,7 +20,8 @@
   "exports": {
     ".": "./dist/index.js",
     "./questions": "./dist/questions/index.js",
-    "./generator": "./dist/generator/index.js"
+    "./generator": "./dist/generator/index.js",
+	"./evaluator": "./dist/evaluator/index.js"
   },
   "dependencies": {
     "@langchain/community": "^0.3.34",

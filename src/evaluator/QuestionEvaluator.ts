@@ -1,8 +1,8 @@
-import { MultipleChoice, ShortAnswer, Essay } from './questions';
+import { MultipleChoice, ShortAnswer, Essay } from '../questions';
 import { ChatPromptTemplate } from "@langchain/core/prompts";
-import { llm } from "./config";
-import { question_answer_evaluation } from './schema/schemas';
-import { QuestionAnswerEvaluation } from "./schema/schemaTypes";
+import { llm } from "../config";
+import { question_answer_evaluation } from '../schema/schemas';
+import { QuestionAnswerEvaluation } from "../schema/schemaTypes";
 
 type questionType = MultipleChoice | ShortAnswer | Essay;
 
