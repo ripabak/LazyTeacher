@@ -1,8 +1,8 @@
-import { IQuestionAnswer, IQuestionAnswerEvaluation } from '../interfaces';
+import { IQuestionAnswer, IQuestionAnswerEvaluation } from '../interfaces/index.js';
 
 export class Essay implements IQuestionAnswer, IQuestionAnswerEvaluation {
   question: string;
-  correct_answer: string;
+  correct_answer?: string;
   type: string;
   answer?: string;
   criteria?: string;
@@ -13,10 +13,6 @@ export class Essay implements IQuestionAnswer, IQuestionAnswerEvaluation {
 	this.question = question;
 	this.correct_answer = correct_answer;
 	this.type = 'essay';
-  }
-
-  display(): void {
-	console.log(`Type: ${this.type}\nQuestion: ${this.question}\nCorrect Answer: ${this.correct_answer}`);
   }
 
 }

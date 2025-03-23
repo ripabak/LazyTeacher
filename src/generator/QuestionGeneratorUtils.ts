@@ -1,7 +1,7 @@
-import { InformationList, OutlineList, EssayList, MultipleChoiceList, ShortAnswerList } from "../schema/schemaTypes";
-import { llm } from "../config";
+import { InformationList, OutlineList, EssayList, MultipleChoiceList, ShortAnswerList } from "../schema/schemaTypes.js";
+import { llm } from "../config.js";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
-import { essay_list, information_list, multiple_choice_list, outline_list, short_answer_list } from "../schema/schemas";
+import { essay_list, information_list, multiple_choice_list, outline_list, short_answer_list } from "../schema/schemas.js";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 
 

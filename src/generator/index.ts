@@ -1,2 +1,2 @@
-export { QuestionGenerator } from "./QuestionGenerator";
-export { QuestionGeneratorUtils } from "./QuestionGeneratorUtils";
+export { QuestionGenerator } from "./QuestionGenerator.js";
+export { QuestionGeneratorUtils } from "./QuestionGeneratorUtils.js";

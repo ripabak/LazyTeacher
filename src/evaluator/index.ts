@@ -1,1 +1,1 @@
-export { QuestionEvaluator } from "./QuestionEvaluator";
+export { QuestionEvaluator } from "./QuestionEvaluator.js";

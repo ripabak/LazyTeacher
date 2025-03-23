@@ -1,15 +1,14 @@
 export interface IQuestion {
   type: string;
   question: string;
-  correct_answer: any;
-  display(): void;
+  correct_answer?: any;
 }
 
 export interface IQuestionAnswer extends IQuestion {
-  correct_answer: string;
+  correct_answer?: string;
 };
 
 export interface IMultipleChoice extends IQuestion {
-  correct_answer: number;
+  correct_answer?: number;
   choices: string[];
 }

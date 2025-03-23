@@ -20,14 +20,14 @@ test(`evaluate multiple_choice question, incorrect test!`, async () => {
 	})).toEqual(0); // 0 mean incorrect
 }, 1000);
 
-test(`evaluate short_answer question, correct test!`, async () => {
-	expect(await questionEvaluator.evaluate(new ShortAnswer("question", "correct_answer"), "correct_answer").then((evaluate) => {
+test(`evaluate short_answer question, correct test without correct answer specify!`, async () => {
+	expect(await questionEvaluator.evaluate(new ShortAnswer("What is the capital of France?"), "pharis", "one letter typo is still accepted").then((evaluate) => {
 	  console.log(evaluate);
 	  return evaluate.score
 	})).toEqual(10); // 10 mean correct
 }, 10000);
 
-test(`evaluate short_answer question, incorrect test!`, async () => {
+test(`evaluate short_answer question, incorrect test with no answer!`, async () => {
 	expect(await questionEvaluator.evaluate(new ShortAnswer("question", "correct_answer"), "").then((evaluate) => {
 	  console.log(evaluate);
 	  return evaluate.score

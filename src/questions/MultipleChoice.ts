@@ -1,4 +1,4 @@
-import { IMultiChoiceEvaluation, IMultipleChoice } from '../interfaces';
+import { IMultiChoiceEvaluation, IMultipleChoice } from '../interfaces/index.js';
 
 export class MultipleChoice implements IMultipleChoice, IMultiChoiceEvaluation {
   question: string;
@@ -13,10 +13,6 @@ export class MultipleChoice implements IMultipleChoice, IMultiChoiceEvaluation {
 	this.correct_answer = correct_answer;
 	this.type = 'multiple_choice';
 	this.choices = choices;
-  }
-
-  display(): void {
-	console.log(`Type: ${this.type}\nQuestion: ${this.question}\nChoices: ${this.choices.join(', ')} \nCorrect Answer: ${this.correct_answer}`);
   }
 
 }

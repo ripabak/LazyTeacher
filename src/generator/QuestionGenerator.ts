@@ -1,8 +1,8 @@
-import { QuestionGeneratorUtils } from '.'
-import { IMultipleChoice, IQuestionAnswer, IQuestion } from '../interfaces';
-import { Essay, MultipleChoice, ShortAnswer } from '../questions';
-import { EssayList, MultipleChoiceList, ShortAnswerList } from '../schema/schemaTypes';
-import { embeddings_model } from '../config';
+import { QuestionGeneratorUtils } from './index.js'
+import { IMultipleChoice, IQuestionAnswer, IQuestion } from '../interfaces/index.js';
+import { Essay, MultipleChoice, ShortAnswer } from '../questions/index.js';
+import { EssayList, MultipleChoiceList, ShortAnswerList } from '../schema/schemaTypes.js';
+import { embeddings_model } from '../config.js';
 import { MemoryVectorStore } from "langchain/vectorstores/memory";
 
 
@@ -93,7 +93,6 @@ export class QuestionGenerator {
 	  }
 	}
 
-	console.dir(all_questions);
 	return all_questions;
   }
 
@@ -165,7 +164,6 @@ export class QuestionGenerator {
 	  }
 	}
 	
-	console.dir(all_questions);
 	return all_questions;
   }
 

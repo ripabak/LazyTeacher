@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { question_answer_evaluation, essay_list, short_answer_list, multiple_choice_list, information_list, outline_list  } from './schemas';
+import { question_answer_evaluation, essay_list, short_answer_list, multiple_choice_list, information_list, outline_list  } from './schemas.js';
 
 // type schema
 export type ShortAnswerList = z.infer<typeof short_answer_list>;

@@ -1,2 +1,2 @@
-export { IQuestion, IQuestionAnswer, IMultipleChoice } from './IQuestion';
-export { IQuestionAnswerEvaluation, IMultiChoiceEvaluation } from './IQuestionEvaluation';
+export { IQuestion, IQuestionAnswer, IMultipleChoice } from './IQuestion.js';
+export { IQuestionAnswerEvaluation, IMultiChoiceEvaluation } from './IQuestionEvaluation.js';

@@ -25,8 +25,8 @@ const outline = z.object({
 });
 
 export const question_answer_evaluation = z.object({
+  reason: z.string().describe("Explain reason for score"),
   score: z.number().describe("Score of the answer"),
-  reason: z.string().describe("Reason for the score"),
 });
 
 // list of the above objects
